@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lilypad: grow a pet while you pay off debt</title>
+<meta name="description" content="A cozy companion app for paying down debt. Your pet grows as your balance shrinks. Join the waitlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pond:#E3F2EC; --leaf:#4FA37A; --ink:#1E3A38; --butter:#FFD980;
+  --lilac:#CFC3F5; --white:#FFFFFF; --muted:#4F6B67;
+  --display:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+  --body:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--pond);color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.6}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;margin:0}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.logo{font-family:var(--display);font-weight:600;font-size:1.4rem;text-decoration:none}
+nav a.join{background:var(--ink);color:var(--white);padding:8px 18px;border-radius:999px;text-decoration:none;font-weight:700;font-size:.95rem}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:36px 0 72px}
+h1{font-size:clamp(2.2rem,5.2vw,3.6rem)}
+.sub{margin-top:18px;max-width:34em;color:var(--muted);font-size:1.15rem}
+form.signup{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;max-width:460px}
+.signup input[type=email]{flex:1 1 220px;padding:14px 18px;border-radius:999px;border:2px solid var(--ink);background:var(--white);font:inherit;color:var(--ink)}
+.signup button{padding:14px 24px;border-radius:999px;border:2px solid var(--ink);background:var(--butter);color:var(--ink);font:700 1rem var(--body);cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.signup button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:3px}
+.note{margin-top:12px;font-size:.92rem;color:var(--muted);min-height:1.4em}
+
+/* the Giga Pet-style device */
+.device{justify-self:center;width:min(100%,330px);background:var(--lilac);border:3px solid var(--ink);border-radius:50% 50% 46% 46% / 40% 40% 60% 60%;padding:56px 34px 44px;box-shadow:0 10px 0 var(--ink)}
+.screen{background:#DDF3D0;border:3px solid var(--ink);border-radius:18px;padding:14px 14px 12px;text-align:center}
+.stage{height:150px;display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#DDF3D0 70%,#B8DFA6 70%);border-radius:10px}
+.frog{animation:bob 3s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-6px) scaleY(1.03)}}
+.bars{margin-top:12px;display:grid;gap:7px;text-align:left;font-size:.78rem;font-weight:700}
+.bar{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:center}
+.track{height:10px;border-radius:99px;background:var(--white);border:2px solid var(--ink);overflow:hidden}
+.fill{height:100%;background:var(--leaf)}
+.fill.f{background:var(--butter)}
+.buttons{display:flex;justify-content:center;gap:16px;margin-top:20px}
+.buttons span{width:18px;height:18px;border-radius:50%;background:var(--butter);border:3px solid var(--ink)}
+
+/* sections */
+section{padding:64px 0}
+section.alt{background:var(--white);border-top:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+h2{font-size:clamp(1.7rem,3.6vw,2.4rem);max-width:20em}
+.lead{margin-top:12px;color:var(--muted);max-width:36em}
+.steps{margin-top:36px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px;counter-reset:s;padding:0;list-style:none}
+.steps li{counter-increment:s;padding-top:18px;border-top:4px solid var(--leaf)}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--butter);border:2px solid var(--ink);font:600 1rem var(--display);margin-bottom:12px}
+.steps h3{font-size:1.3rem;margin-bottom:6px}
+.steps p{color:var(--muted)}
+
+.growth{margin-top:36px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;overflow-x:auto;padding-bottom:8px}
+.growth figure{margin:0;text-align:center;flex:1 0 90px}
+.growth figcaption{margin-top:8px;font-weight:700;font-size:.92rem}
+.growth small{display:block;color:var(--muted);font-weight:400}
+
+.promises{margin-top:32px;display:grid;grid-template-columns:repeat(2,1fr);gap:22px 40px}
+.promises h3{font-size:1.2rem;margin-bottom:4px}
+.promises p{color:var(--muted)}
+
+details{border-bottom:2px solid var(--ink);padding:16px 0;max-width:720px}
+summary{cursor:pointer;font:600 1.15rem var(--display)}
+details p{margin-top:10px;color:var(--muted)}
+.final{text-align:center}
+.final h2{margin:0 auto}
+.final .signup{margin:26px auto 0;justify-content:center}
+.final .note{text-align:center}
+footer{padding:36px 0 48px;font-size:.88rem;color:var(--muted)}
+footer p+p{margin-top:8px}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr;padding-bottom:48px}
+  .steps,.promises{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){.frog{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#top">Lilypad</a>
+    <a class="join" href="#join">Join the waitlist</a>
+  </nav>
+
+  <header class="hero" id="top">
+    <div>
+      <h1>Pay off your debt. Watch a tiny frog grow up.</h1>
+      <p class="sub">Lilypad is a cozy pet that grows as your balances shrink. Check in, learn one small money idea a day, and keep your pet happy. No shame, no bank login.</p>
+      <form class="signup" id="join" action="https://formspree.io/f/maejdgrl" method="POST">
+        <label for="email" class="sr" style="position:absolute;left:-9999px">Email address</label>
+        <input id="email" type="email" name="email" placeholder="you@email.com" required autocomplete="email">
+        <button type="submit">Get early access</button>
+      </form>
+      <p class="note" role="status" id="msg">Free to join. One email when we launch, and a few beta invites before that.</p>
+    </div>
+
+    <!-- Giga Pet-style device -->
+    <div class="device" aria-hidden="true">
+      <div class="screen">
+        <div class="stage">
+          <svg class="frog" width="120" height="110" viewBox="0 0 120 110">
+            <ellipse cx="60" cy="72" rx="46" ry="34" fill="#6CC08F" stroke="#1E3A38" stroke-width="4"/>
+            <circle cx="36" cy="38" r="17" fill="#6CC08F" stroke="#1E3A38" stroke-width="4"/>
+            <circle cx="84" cy="38" r="17" fill="#6CC08F" stroke="#1E3A38" stroke-width="4"/>
+            <circle cx="36" cy="38" r="7" fill="#1E3A38"/><circle cx="84" cy="38" r="7" fill="#1E3A38"/>
+            <circle cx="38" cy="36" r="2.5" fill="#fff"/><circle cx="86" cy="36" r="2.5" fill="#fff"/>
+            <path d="M44 70 Q60 84 76 70" fill="none" stroke="#1E3A38" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="30" cy="66" r="6" fill="#FFB7B2" opacity=".8"/><circle cx="90" cy="66" r="6" fill="#FFB7B2" opacity=".8"/>
+          </svg>
+        </div>
+        <div class="bars">
+          <div class="bar"><span>Growth</span><div class="track"><div class="fill" style="width:38%"></div></div></div>
+          <div class="bar"><span>Snacks</span><div class="track"><div class="fill f" style="width:72%"></div></div></div>
+        </div>
+      </div>
+      <div class="buttons"><span></span><span></span><span></span></div>
+    </div>
+  </header>
+</div>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>How Lilypad works</h2>
+    <p class="lead">Two kinds of progress: your debt payoff makes your pet grow, and your daily habits keep it fed and happy.</p>
+    <ol class="steps">
+      <li><h3>Add what you owe</h3><p>Type in your balances and pick a payoff style, like snowball or avalanche. Update them whenever you like.</p></li>
+      <li><h3>Check in daily</h3><p>Log a no-spend day, review a bill, or read a one-minute money lesson. Each one earns food, water, and love.</p></li>
+      <li><h3>Grow together</h3><p>Every dollar you pay down moves your pet toward its next life stage and unlocks something new for its habitat.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>A long goal needs small wins</h2>
+    <p class="lead">Debt takes time, so there is something to celebrate along the way. Pay off a card and your pet throws a party.</p>
+    <div class="growth" aria-label="Pet life stages">
+      <figure><svg width="64" height="64" viewBox="0 0 64 64"><ellipse cx="32" cy="36" rx="20" ry="24" fill="#fff" stroke="#1E3A38" stroke-width="3"/><path d="M20 34l6 4 6-5 6 5 6-4" fill="none" stroke="#4FA37A" stroke-width="3"/></svg><figcaption>Egg<small>Day one</small></figcaption></figure>
+      <figure><svg width="72" height="72" viewBox="0 0 72 72"><ellipse cx="36" cy="46" rx="20" ry="16" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="26" cy="32" r="8" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="46" cy="32" r="8" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="26" cy="32" r="3" fill="#1E3A38"/><circle cx="46" cy="32" r="3" fill="#1E3A38"/></svg><figcaption>Tadpole<small>First $100</small></figcaption></figure>
+      <figure><svg width="88" height="88" viewBox="0 0 88 88"><ellipse cx="44" cy="56" rx="28" ry="21" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="30" cy="36" r="10" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="58" cy="36" r="10" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="30" cy="36" r="4" fill="#1E3A38"/><circle cx="58" cy="36" r="4" fill="#1E3A38"/></svg><figcaption>Froglet<small>10% paid</small></figcaption></figure>
+      <figure><svg width="104" height="104" viewBox="0 0 88 88"><ellipse cx="44" cy="56" rx="30" ry="22" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="30" cy="36" r="11" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="58" cy="36" r="11" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="30" cy="36" r="4" fill="#1E3A38"/><circle cx="58" cy="36" r="4" fill="#1E3A38"/><path d="M32 58q12 10 24 0" fill="none" stroke="#1E3A38" stroke-width="3" stroke-linecap="round"/></svg><figcaption>Frog<small>Halfway</small></figcaption></figure>
+      <figure><svg width="120" height="120" viewBox="0 0 88 88"><ellipse cx="44" cy="56" rx="31" ry="23" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="30" cy="36" r="11" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="58" cy="36" r="11" fill="#6CC08F" stroke="#1E3A38" stroke-width="3"/><circle cx="30" cy="36" r="4" fill="#1E3A38"/><circle cx="58" cy="36" r="4" fill="#1E3A38"/><path d="M32 58q12 10 24 0" fill="none" stroke="#1E3A38" stroke-width="3" stroke-linecap="round"/><path d="M26 16l6 8 6-8 6 8 6-8 6 8 6-8v12H26z" fill="#FFD980" stroke="#1E3A38" stroke-width="2.5"/></svg><figcaption>Elder frog<small>Debt free</small></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <h2>Built to feel kind</h2>
+    <div class="promises">
+      <div><h3>Your pet never suffers</h3><p>Miss a few days and it takes a nap. It's always happy to see you back.</p></div>
+      <div><h3>Setbacks pause, not punish</h3><p>If a balance goes up, your pet's growth waits. It never shrinks.</p></div>
+      <div><h3>No bank login needed</h3><p>You enter your own numbers. Your debt details stay yours.</p></div>
+      <div><h3>Learn as you go</h3><p>Short, plain-language lessons on interest, budgeting, and payoff strategies.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Questions</h2>
+    <div style="margin-top:24px">
+      <details><summary>When does Lilypad launch?</summary><p>We're building now. Waitlist members get beta invites first and updates as we go.</p></details>
+      <details><summary>How much will it cost?</summary><p>The core pet and debt tracking will be free. Extra animals, habitats, and deeper payoff tools will be optional upgrades.</p></details>
+      <details><summary>Will it work for savings goals too?</summary><p>Debt comes first. Savings and emergency-fund journeys are planned, each with its own pet habitat.</p></details>
+      <details><summary>Is this financial advice?</summary><p>No. Lilypad offers general education and motivation, not personalized financial advice.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="alt final">
+  <div class="wrap">
+    <h2>Your frog is waiting in the pond</h2>
+    <form class="signup" action="https://formspree.io/f/maejdgrl" method="POST">
+      <label for="email2" style="position:absolute;left:-9999px">Email address</label>
+      <input id="email2" type="email" name="email" placeholder="you@email.com" required autocomplete="email">
+      <button type="submit">Get early access</button>
+    </form>
+    <p class="note" role="status">No spam. Unsubscribe any time.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>&copy; 2026 Lilypad. Lilypad provides general financial education, not personalized financial, legal, or tax advice.</p>
+    <p>We only use your email to send Lilypad updates. We never sell your data.</p>
+  </div>
+</footer>
+
+<script>
+/* Setup: replace YOUR_FORM_ENDPOINT in both forms with your Formspree, Buttondown, or
+   ConvertKit form URL. Until you do, this guard keeps the form from posting nowhere. */
+document.querySelectorAll('form.signup').forEach(function(f){
+  f.addEventListener('submit', function(e){
+    if (f.getAttribute('action') === 'https://formspree.io/f/maejdgrl') {
+      e.preventDefault();
+      var n = f.parentElement.querySelector('.note') || document.getElementById('msg');
+      if (n) n.textContent = 'Form not connected yet. Add your form endpoint to the page code.';
+    }
+  });
+});
+</script>
+</body>
+</html>
